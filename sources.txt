@@ -1,0 +1,15 @@
+# repo | reviewed commit | folder in the repo | skills to install (names, or * for all) | optional new name
+# To add one: check the repo first, then add a line with the exact commit. Lines starting with # are skipped.
+anthropics/skills | 719bc4d770751e89b8937629f83a2f87bcdef070 | skills | algorithmic-art brand-guidelines canvas-design doc-coauthoring frontend-design internal-comms mcp-builder slack-gif-creator theme-factory web-artifacts-builder webapp-testing
+emilkowalski/skills | 3ee2f065beba5b627beba0217d79d17b9c2a8423 | skills | *
+prathameshagrawal/design-anti-slop | 5937afd3cd2fd271d0655bf166c1e115dc817f4c | skills | design-anti-slop
+seeconever/motion-studio | b9628049fbd71cc316b143e0f7120264e000cf0a | skills | motion-studio
+ndragun92/gamedev-craft | 9902ae20f9b7e4fd9680a1e79219818158b66f2e | skills | *
+NVlabs/Skill2Env | 8cef4aeeb1e859a9ea9b8963e13af981672724fe | SkillHub/skills | game-balance-check
+MengTo/Skills | e822e1e038c94172ed35ecf986c81249795bb7a8 | agent-skills/game-development | aaa-realism-persistence build-mobile-threejs-games optimize-threejs-games test-playable-web-games build-game-camera-controls build-game-audio-feedback author-game-levels texture-3d-game-landscapes build-game-farming build-game-fishing build-game-cooking build-game-inventory
+MengTo/Skills | e822e1e038c94172ed35ecf986c81249795bb7a8 | agent-skills/3d | 3d-four-seasons
+EL4CTEO/blender-skills | d26a1324ab74b5e1b952b1f7d5e776231d3aae8e | skills | *
+Newzil-git/3DWorldBuilding.skill | 240120d55bd13ca9ff3fbf4131267024ace1b3d8 | . | . | 3d-worldbuilding
+Dalizi2026/blender-commercial-director | 38a7d0d24ead19e092f2f35550a1c167ba8138d6 | . | . | blender-commercial-director
+Bndrwe/bob | 7534cf796d80b7f8e25a39d527825c07d521bb35 | skills | bob
+NVlabs/nanolize | 879e725f682452d06d60d2aee538d18c565c7589 | . | nano-skill | nano-coding

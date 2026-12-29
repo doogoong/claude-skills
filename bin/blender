@@ -1,0 +1,84 @@
+#!/opt/blender-py/bin/python
+"""A `blender` command for machines without the Blender app. Runs Blender's official Python build (bpy), background only."""
+import runpy, sys, traceback
+import bpy
+
+args = sys.argv[1:]
+if "--version" in args or "-v" in args:
+    print("Blender", bpy.app.version_string)
+    sys.exit(0)
+sys.argv = ["blender"] + args  # scripts look for their own options after "--"
+bpy.app.binary_path = "/usr/local/bin/blender"
+fail_code, i, scene = 0, 0, lambda: bpy.context.scene
+
+
+def run(job):
+    try:
+        job()
+    except SystemExit as e:
+        if e.code not in (None, 0):
+            if not isinstance(e.code, int):
+                print(e.code, file=sys.stderr)
+            sys.exit(e.code if isinstance(e.code, int) else 1)
+    except Exception:
+        traceback.print_exc()
+        if fail_code:
+            sys.exit(fail_code)
+
+
+while i < len(args) and args[i] != "--":
+    a = args[i]
+    def value():
+        global i
+        i += 1
+        if i >= len(args):
+            sys.exit(f"blender: {a} needs a value")
+        return args[i]
+    if a in ("-b", "--background", "-noaudio", "--disable-autoexec", "-Y", "--enable-autoexec", "-y", "-q", "--quiet"):
+        pass
+    elif a == "--factory-startup":
+        bpy.ops.wm.read_factory_settings()
+    elif a == "--python-exit-code":
+        fail_code = int(value())
+    elif a in ("-P", "--python"):
+        path = value()
+        run(lambda: runpy.run_path(path, run_name="__main__"))
+    elif a == "--python-expr":
+        code = value()
+        run(lambda: exec(compile(code, "<python-expr>", "exec"), {"__name__": "__main__"}))
+    elif a == "--command":  # for example: --command extension build
+        if value() != "extension":
+            sys.exit("blender: only `--command extension` is supported")
+        import addon_utils
+        addon_utils.enable("bl_pkg")
+        from bl_pkg import cli_extension
+        sys.exit(cli_extension(args[i + 1:]))
+    elif a in ("-o", "--render-output"):
+        scene().render.filepath = value()
+    elif a in ("-E", "--engine"):
+        scene().render.engine = value()
+    elif a in ("-F", "--render-format"):
+        scene().render.image_settings.file_format = value()
+    elif a in ("-s", "--frame-start"):
+        scene().frame_start = int(value())
+    elif a in ("-e", "--frame-end"):
+        scene().frame_end = int(value())
+    elif a in ("-t", "--threads"):
+        n = int(value())
+        scene().render.threads_mode = "FIXED" if n else "AUTO"
+        if n:
+            scene().render.threads = n
+    elif a in ("-f", "--render-frame"):
+        base = scene().render.filepath
+        for n in value().split(","):
+            scene().frame_set(int(n))
+            scene().render.filepath = base + f"{int(n):04d}"
+            bpy.ops.render.render(write_still=True)
+        scene().render.filepath = base
+    elif a in ("-a", "--render-anim"):
+        bpy.ops.render.render(animation=True)
+    elif a.startswith("-"):
+        sys.exit(f"blender: {a} is not supported by this background-only command")
+    else:
+        bpy.ops.wm.open_mainfile(filepath=a)
+    i += 1
