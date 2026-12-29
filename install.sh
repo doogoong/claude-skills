@@ -3,15 +3,19 @@
 HERE=$(cd "$(dirname "$0")" && pwd); DEST=${SKILLS_DIR:-$HOME/.claude/skills}; T=$(mktemp -d); mkdir -p "$DEST"
 trim() { echo "$1" | xargs -d '\n' | sed 's/^ *//;s/ *$//'; }
 
+again() { # run a download up to 4 times, giving up on a stalled try after 25 seconds
+  local n; for n in 1 2 3 4; do rm -f .git/*.lock; timeout 25 "$@" && return 0; sleep "$n"; done; return 1
+}
+
 fetch() { # repo commit folder names newname: download only the needed folders of that exact commit
   local d; d=$(mktemp -d -p "$T"); cd "$d" || return 1
   git init -q && git config gc.auto 0 && git remote add origin "https://github.com/$1"
   git config remote.origin.promisor true; git config remote.origin.partialclonefilter blob:none
-  timeout 90 git fetch -q --depth 1 --filter=blob:none origin "$2" || { echo "FAILED  $1"; return 1; }
+  again git fetch -q --depth 1 --filter=blob:none origin "$2" || { echo "FAILED  $1"; return 1; }
   local names=$4 n paths=()
   [ "$names" = "*" ] && names=$(git ls-tree --name-only -d "$2:$3" | tr '\n' ' ')
   for n in $names; do if [ "$n" = . ]; then paths+=(.); else paths+=("$3/$n"); fi; done
-  timeout 90 git checkout -q "$2" -- "${paths[@]}" || { echo "FAILED  $1"; return 1; }
+  again git checkout -q "$2" -- "${paths[@]}" || { echo "FAILED  $1"; return 1; }
   for n in $names; do
     [ -f "$3/$n/SKILL.md" ] || { echo "FAILED  $1 $n has no SKILL.md"; continue; }
     local out="$DEST/${5:-$n}"; rm -rf "$out"; mkdir -p "$out"; tar c --exclude=.git -C "$3/$n" . | tar x -C "$out"
